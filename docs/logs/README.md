@@ -24,6 +24,7 @@ One file per milestone, named `YYYY-MM-DD-short-topic.md` (date the milestone fi
 | 2026-11-30 | [Direct Git and per-job factory state](2026-11-30-factory-direct-git.md) |
 | 2026-11-30 | [Quiz and puzzle quality gate](2026-11-30-quiz-puzzle-gate.md) |
 | 2026-11-30 | [Single-terminal factory workflow](2026-11-30-lean-factory.md) |
+| 2026-11-30 | [Vietnamese source sentence preparation](2026-11-30-vietnamese-sentence-preparation.md) |
 
 ## Template
 

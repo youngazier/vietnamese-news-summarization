@@ -3,6 +3,7 @@
 from typing import Literal, NotRequired, TypedDict
 
 from app.models.enums import Category, ContentOrigin
+from app.services.summary_preparation import PreparedSource
 
 
 class NewsInput(TypedDict):
@@ -13,6 +14,7 @@ class NewsInput(TypedDict):
 
 
 class NewsState(NewsInput):
+    prepared_source: NotRequired[PreparedSource]
     inference_text: NotRequired[str]
     input_truncated: NotRequired[bool]
     summary: NotRequired[str]

@@ -10,8 +10,10 @@ from app.models import ContentOrigin
 
 MAX_TEXT_CHARACTERS = 20_000
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
-ABBREVIATION = re.compile(r"(?:\b(?:TP|TS|ThS|PGS|GS|UBND|HĐND)|\b[A-ZÀ-Ỹ])\.$")
-SENTENCE_BREAK = re.compile(r"(?:(?<=[.!?…])|(?<=[.!?…][”’\"]))\s+")
+ABBREVIATIONS = {"TP", "TS", "ThS", "PGS", "GS", "UBND", "HĐND"}
+SENTENCE_BREAK = re.compile(
+    r"(?:(?P<dotted>\b\w{1,4}[\u0300-\u036f]*)\.|[.!?…])[”’\"')\]]*(?P<gap>\s+)"
+)
 MEDIA_TYPES = {"photo", "photos", "video", "gallery", "infographic"}
 QUIZ_FORMATS = {"quiz", "puzzle", "đố vui", "trắc nghiệm", "câu đố", "ô chữ", "sudoku"}
 # A format heading identifies the activity; a news title can mention the same words in prose.
@@ -64,13 +66,16 @@ def words(text: str) -> list[str]:
 
 
 def split_sentences(text: str) -> list[str]:
+    """Split at paragraph breaks and terminal punctuation followed by whitespace."""
     sentences = []
     for paragraph in text.splitlines():
         start = 0
         for boundary in SENTENCE_BREAK.finditer(paragraph):
-            if ABBREVIATION.search(paragraph, start, boundary.start()):
-                continue
-            sentences.append(paragraph[start : boundary.start()].strip())
+            if dotted := boundary["dotted"]:
+                dotted = normalize("NFC", dotted)
+                if dotted in ABBREVIATIONS or (len(dotted) == 1 and dotted.isupper()):
+                    continue
+            sentences.append(paragraph[start : boundary.start("gap")].strip())
             start = boundary.end()
         if remainder := paragraph[start:].strip():
             sentences.append(remainder)

@@ -149,7 +149,7 @@ Replace the blind 2-draft LangGraph loop with the code-routed, citation-checked,
 
 **Read first:** [AGENTS.md](../AGENTS.md), [vision.md](vision.md) (Section 2: Help ViT5 first), [specs/summarization.md](specs/summarization.md), `backend/app/services/summary_service.py`.
 
-- [ ] Implement `Prepare` in Python: strip trailing author bylines and `"Xem thêm"` lines at paragraph level, split sentences within paragraphs first using an abbreviation-aware Vietnamese splitter (`TP.`, `TS.`, `ThS.`, `PGS.`, `GS.`, `UBND.`, `HĐND.`, initials, and `1.500`-style thousand separators never split sentences), and emit numbered source sentences `[1]..[N]`.
+- [x] Implement `Prepare` in Python: strip trailing author bylines and `"Xem thêm"` lines at paragraph level, split sentences within paragraphs first using an abbreviation-aware Vietnamese splitter (`TP.`, `TS.`, `ThS.`, `PGS.`, `GS.`, `UBND.`, `HĐND.`, initials, and `1.500`-style thousand separators never split sentences), and emit numbered source sentences `[1]..[N]`.
 - [ ] For inputs exceeding 1,024 ViT5 tokens, implement contiguous `lead paragraphs + final concluding paragraph` packing (up to 1,023 tokens + EOS) and benchmark ROUGE + faithfulness against plain head truncation via `python -m app.cli.eval`; ship only if it improves metrics.
 - [ ] Tune single-draft ViT5 decoding parameters (`num_beams`, `length_penalty`, `min_new_tokens`) against the evaluation set; add unit tests covering tricky Vietnamese sentence boundaries and update [specs/summarization.md](specs/summarization.md).
 

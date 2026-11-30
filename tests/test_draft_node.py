@@ -5,6 +5,7 @@ from app.agents.nodes import make_draft_node
 from app.agents.schemas import ArticleMetadata
 from app.models.enums import ContentOrigin
 from app.services.gemini_service import GeminiServiceError
+from app.services.summary_preparation import prepare_source
 from app.services.summary_service import SMOKE_TEXT, SMOKE_TITLE, SummaryResult
 
 
@@ -14,6 +15,7 @@ def state():
         "article_id": 42,
         "title": SMOKE_TITLE,
         "source_text": SMOKE_TEXT,
+        "prepared_source": prepare_source(SMOKE_TEXT),
         "content_origin": ContentOrigin.RSS_EXCERPT,
         "attempts": 0,
         "approved": False,

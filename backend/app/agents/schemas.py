@@ -4,6 +4,7 @@ import unicodedata
 from typing import Annotated, Literal
 
 from app.models.enums import Category, ContentOrigin
+from app.services.summary_preparation import PreparedSource
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -55,6 +56,7 @@ class ReviewedNews(NewsDraft, ReviewResult):
     article_id: int = Field(gt=0, strict=True)
     title: str = Field(min_length=1, max_length=500)
     source_text: str = Field(min_length=1, max_length=20_000)
+    prepared_source: PreparedSource | None = Field(default=None, exclude=True)
     content_origin: ContentOrigin
     inference_text: str = Field(min_length=1, max_length=20_000)
     input_truncated: StrictBool

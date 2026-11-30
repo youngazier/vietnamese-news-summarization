@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 from app.agents.graph import GRAPH_RECURSION_LIMIT, build_news_graph
-from app.agents.schemas import ArticleMetadata, ReviewResult
+from app.agents.schemas import ArticleMetadata, ReviewedNews, ReviewResult
 from app.models.enums import ContentOrigin
 from app.services.gemini_service import GeminiServiceError
 from app.services.summary_service import SMOKE_TEXT, SMOKE_TITLE, SummaryResult
@@ -87,6 +87,44 @@ def test_failed_second_review_does_not_return_stale_approval(inputs, adapters):
     assert adapters[0].summarize.call_count == 2
 
 
+def test_prepare_cleans_vit5_input_and_emits_numbered_source(inputs, adapters):
+    first = "TS. An đếm được 1.500 phiếu."
+    second = "Cuộc họp kết thúc"
+    cleaned = f"{first}\n\n{second}"
+    source = f"{first}\n\nXem thêm: Bài khác\n\n{second}\n\nNguyễn Văn An"
+    inputs.update(source_text=source, content_origin=ContentOrigin.EXTRACTED)
+    summarizer, provider = adapters
+    provider.review.side_effect = [
+        ReviewResult(approved=False, feedback="Cần kiểm tra số liệu"),
+        ReviewResult(approved=True, feedback=""),
+    ]
+
+    result = build_news_graph(*adapters).invoke(inputs)
+
+    assert result["prepared_source"].numbered_sentences == (f"[1] {first}", f"[2] {second}")
+    assert [call.args[0] for call in summarizer.summarize.call_args_list] == [cleaned, cleaned]
+    assert [call.kwargs["source_text"] for call in provider.review.call_args_list] == [
+        source,
+        source,
+    ]
+    validated = ReviewedNews.model_validate(result)
+    assert validated.source_text == source
+    assert validated.outcome == "approved"
+    assert "prepared_source" not in validated.model_dump()
+
+
+@pytest.mark.parametrize("source", ["Xem thêm: Bài khác", "x" * 20_001])
+def test_preparation_rejects_invalid_source_before_drafting(inputs, adapters, source):
+    inputs["source_text"] = source
+
+    with pytest.raises(ValueError, match="Source"):
+        build_news_graph(*adapters).invoke(inputs)
+
+    adapters[0].summarize.assert_not_called()
+    adapters[1].metadata.assert_not_called()
+    adapters[1].review.assert_not_called()
+
+
 def test_invalid_review_cannot_approve_by_truthiness(inputs, adapters):
     adapters[1].review.return_value = {"approved": "false", "feedback": "Không được hỗ trợ"}
     with pytest.raises(ValidationError):
@@ -120,7 +158,7 @@ def test_one_draft_limit_is_respected(inputs, adapters):
 def test_recursion_guard_independent_of_draft_ceiling(inputs, adapters):
     adapters[1].review.return_value = ReviewResult(approved=False, feedback="Thiếu cơ sở")
     with pytest.raises(GraphRecursionError):
-        build_news_graph(*adapters).invoke(inputs, config={"recursion_limit": 1})
+        build_news_graph(*adapters).invoke(inputs, config={"recursion_limit": 2})
     assert adapters[0].summarize.call_count == 1
 
 

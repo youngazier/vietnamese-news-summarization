@@ -8,7 +8,8 @@ Each eligible `pending` article runs through **one LangGraph invocation**. Local
 
 ```mermaid
 flowchart TD
-    START((START)) --> Draft[Draft: ViT5 summary + Gemini metadata]
+    START((START)) --> Prepare[Prepare source in Python]
+    Prepare --> Draft[Draft: ViT5 summary + Gemini metadata]
     Draft --> Review[Gemini review against source]
     Review --> Gate{Approved?}
     Gate -->|Yes| Accepted((END: approved))
@@ -21,6 +22,14 @@ flowchart TD
 - Each invocation starts from article inputs only; no stale approval/attempt state.
 - Draft resets approval/feedback and recomputes metadata. Review feedback **never** goes into ViT5 input (ViT5 is not a chat model).
 
+## Prepare
+
+`services/summary_preparation.py` prepares the source once at the start of each graph run. It removes standalone lines starting with “Xem thêm” and strips trailing author credits with labels such as “Tác giả” or “Bài và ảnh.” It also treats a final two- to five-word capitalized line beginning with a common Vietnamese surname as a byline. Retained paragraphs stay in order, with blank lines between paragraphs preserved.
+
+The shared splitter scans each paragraph for terminal punctuation followed by whitespace. It preserves `TP.`, `TS.`, `ThS.`, `PGS.`, `GS.`, `UBND.`, `HĐND.` and uppercase initials, including Vietnamese diacritics. A period inside a number such as `1.500` stays with the number, and an additional period can end the sentence. A paragraph ending without punctuation still contributes a sentence.
+
+`PreparedSource` holds cleaned `text` for ViT5 and a tuple of `numbered_sentences` formatted as `[1] First sentence` through `[N] Last sentence` in source order. The graph rejects input over 20,000 characters or empty after cleanup before drafting. Metadata and review use the original extracted source. Persistence validates that same source against the stored article, and the prepared data remains in the graph result for citation work.
+
 ## State
 
 `agents/state.py` — `NewsState(TypedDict, total=False)`:
@@ -28,6 +37,7 @@ flowchart TD
 | Field | Meaning |
 | --- | --- |
 | `article_id`, `title`, `source_text`, `content_origin` | Inputs |
+| `prepared_source` | Cleaned ViT5 text and numbered source sentences |
 | `inference_text`, `input_truncated` | Exact text kept after tokenizer truncation |
 | `summary`, `category`, `keywords` | Draft outputs |
 | `approved`, `feedback` | Review result |

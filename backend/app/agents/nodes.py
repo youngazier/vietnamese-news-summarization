@@ -6,6 +6,8 @@ from typing import Protocol
 from app.agents.schemas import ArticleMetadata, NewsDraft, ReviewResult
 from app.agents.state import NewsState
 from app.models.enums import ContentOrigin
+from app.services.article_quality import MAX_TEXT_CHARACTERS
+from app.services.summary_preparation import prepare_source
 from app.services.summary_service import SummaryResult
 
 
@@ -36,6 +38,16 @@ class ReviewProvider(Protocol):
     ) -> ReviewResult: ...
 
 
+def prepare(state: NewsState) -> dict[str, object]:
+    source = state["source_text"]
+    if len(source) > MAX_TEXT_CHARACTERS:
+        raise ValueError("Source must contain at most 20,000 characters")
+    prepared = prepare_source(source)
+    if not prepared.text:
+        raise ValueError("Source has no text after preparation")
+    return {"prepared_source": prepared}
+
+
 def make_draft_node(
     summarizer: Summarizer,
     metadata_provider: MetadataProvider,
@@ -50,7 +62,7 @@ def make_draft_node(
         if type(attempts) is not int or not 0 <= attempts < max_attempts:
             raise ValueError("Draft attempts must start at zero and stop after two")
         attempt = attempts + 1
-        result = summarizer.summarize(state["source_text"], attempt=attempt)
+        result = summarizer.summarize(state["prepared_source"].text, attempt=attempt)
         metadata = metadata_provider.metadata(
             title=state["title"],
             source_text=state["source_text"],

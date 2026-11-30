@@ -8,6 +8,7 @@ from app.agents.nodes import (
     Summarizer,
     make_draft_node,
     make_review_node,
+    prepare,
 )
 from app.agents.schemas import ReviewResult
 from app.agents.state import NewsInput, NewsState
@@ -47,11 +48,13 @@ def build_news_graph(
 
     # Only article inputs enter a new run; stale approval/attempts cannot be injected.
     builder = StateGraph(NewsState, input_schema=NewsInput)
+    builder.add_node("prepare", prepare)
     builder.add_node("draft", make_draft_node(summarizer, provider, max_attempts=max_attempts))
     builder.add_node("review", make_review_node(provider))
     builder.add_node("accept", accept)
     builder.add_node("reject", reject)
-    builder.add_edge(START, "draft")
+    builder.add_edge(START, "prepare")
+    builder.add_edge("prepare", "draft")
     builder.add_edge("draft", "review")
     builder.add_conditional_edges(
         "review", route, {"accept": "accept", "retry": "draft", "reject": "reject"}
