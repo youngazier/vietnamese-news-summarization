@@ -2,7 +2,7 @@
 
 Living task list aligned with [vision.md](vision.md). Update it whenever a task is finished, added or dropped (see the documentation rules in [AGENTS.md](../AGENTS.md)). Check a box only after its verification passed. Completed milestone history: [logs/](logs/) and the [archived 14-day plan](archived/14-day-plan-2026-11-08.md).
 
-**Last updated:** 2026-11-27
+**Last updated:** 2026-11-30
 
 ## Status
 
@@ -17,6 +17,13 @@ Living task list aligned with [vision.md](vision.md). Update it whenever a task 
 | Docker (`frontend`, `api`, `worker`) | Offline, model isolation and restart checks passed. Live job completion blocked by Gemini HTTP 503 → `P0.3` |
 | Post-MVP vision ([vision.md](vision.md)) | `P0.1`–`P0.2` & `P1.1` merged; `P1.2` offline baseline, 50-article cross-source labeled & protected snapshot, and default gate P/R measured; offline work merged on `master`; human label review incomplete and remaining `P1.2` work deprioritised (not dropped) by user direction on 2026-11-27; online Gemini stages last stopped by HTTP 429 on `gemini-3.8-flash` (~430–525 calls vs. ~20 RPD free-tier cap) and not yet retried on `gemini-3.5-flash-lite` |
 | Third source (Thanh Niên) | Blocked on reuse terms |
+
+- [x] Write the [ZazenCodes Codex build prompt](BUILD_PROMPT_ZazenCodes_Codex.md) and verify its local links, example agent TOML, and command references.
+- [x] Implement the [Codex-only software factory](specs/factory.md), validate the skill and role definitions, and exercise the dashboard and merge gate with fixtures.
+- [x] Switch the factory to direct Git merges and cleanup, per-job state, and three review rounds. Verify direct Git behavior in a disposable repository and per-job dashboard polling in Chromium.
+- [x] Reorganize the [factory skill](../.codex/skills/factory/SKILL.md) to follow ZaneCodes’ section order and validate its links and commands.
+- [x] Expand the [factory skill](../.codex/skills/factory/SKILL.md) into a detailed runbook, explain the sample commit hashes, and verify its sample job state, role names, and local links.
+- [x] Dispatch the spec writer in the verified job worktree and protect backlog claims with a shared file lock. Verify that concurrent fixture sessions claim distinct items.
 
 ## Agent execution guide
 
