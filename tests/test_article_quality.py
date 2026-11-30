@@ -24,6 +24,10 @@ URL = "https://example.com/news/library"
         ),
         ({"url": "https://example.com/news/%76ideo/clip"}, ("media_url",)),
         ({"publisher_meta": {"its_type": ["Text", " PHOTO "]}}, ("media_content_type",)),
+        ({"publisher_meta": {"its_type": ["Quiz"]}}, ("quiz_or_puzzle",)),
+        ({"title": "Ô chữ: Thư viện Bình Minh"}, ("quiz_or_puzzle",)),
+        ({"title": "Bạn có thể tìm sách ở thư viện nào?"}, ()),
+        ({"text": SMOKE_TEXT + "\n\n>> Xem đáp án"}, ()),
         ({"publisher_meta": {"its_wordcount": ["2000"]}}, ("publisher_wordcount_mismatch",)),
     ],
 )

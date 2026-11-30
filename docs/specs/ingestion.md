@@ -43,6 +43,8 @@ The extractor builds one BeautifulSoup document for the fetched HTML. It reads t
 
 The gate runs during preparation and again at the AI claim boundary, including for existing pending rows. Its starting thresholds are 60 Unicode word tokens, three sentences with at least five tokens each, at least 10% distinct non-stop-word overlap with either qualifying RSS field and at most 40% duplicate nonempty lines. A qualifying RSS field has at least three distinct terms. The gate also rejects near-copies of the RSS description, substantial boilerplate, media path segments on the original or final URL, media values in `its_type` and severe shortfalls against a numeric `its_wordcount` hint. These thresholds are provisional until the P1.2 calibration runs. Standalone boilerplate lines are excluded from the gate's text counts. The gate flags boilerplate if it accounts for at least one third of the body words or if the remaining body falls below the minimum word count. A short related-link footer can coexist with an otherwise sufficient article.
 
+For quizzes and puzzles, the gate checks exact format labels such as `đố vui`, `trắc nghiệm`, `ô chữ` and `quiz` in `its_type`, `its_subsection` or `article:section`, including comma-separated section paths. It also recognizes a format label introducing the headline (for example, “Ô chữ: …”), or a reader challenge in the headline, description or body together with an answer line such as “>> Xem đáp án”. Ordinary news can use a question headline and mention a quiz or an exam in its reporting.
+
 | Reason code | Trigger |
 | --- | --- |
 | `rss_excerpt_only` | Only an RSS excerpt could be stored |
@@ -51,6 +53,7 @@ The gate runs during preparation and again at the AI claim boundary, including f
 | `low_rss_overlap`, `rss_teaser_match` | RSS vocabulary mismatch or body is effectively the description |
 | `duplicate_lines`, `boilerplate` | Line repetition or substantial boilerplate |
 | `media_url`, `media_content_type` | Media URL segment or publisher media type |
+| `quiz_or_puzzle` | Publisher classification, headline format label, or reader challenge paired with an answer line |
 | `publisher_wordcount_mismatch` | A single numeric publisher count of at least 120 and extracted word count below 35% of it |
 
 Usable bodies stay `pending`. A rejected body or RSS fallback is stored with its correct origin, goes to `needs_review` and counts once toward the job's terminal results. Fetch failures can add context such as `rss_excerpt_only; robots_blocked`. The code keeps the rejected HTML body when one was found. Recovery retries rows without a draft that were previously rejected because extraction was disabled. A newly extracted body must pass the same gate. Existing terminal article outcomes are preserved.

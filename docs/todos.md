@@ -110,7 +110,7 @@ Fix HTML paragraph extraction once and establish reproducible baseline metrics *
 - [x] Replace `MIN_TEXT_CHARACTERS = 200` with combined deterministic signals: minimum word count, sentence count, token overlap with RSS title/description, duplicate-line ratio, boilerplate phrase blocklist (`"Đăng nhập"`, `"Xem thêm"`, …), `its_type` photo/video check, and `/video/` or `/photo/` URL patterns; store exact failing reason codes in `articles.processing_error`.
 - [x] Add fixture-based unit tests and PostgreSQL migration integration tests; update [specs/ingestion.md](specs/ingestion.md) and [specs/database.md](specs/database.md); write a milestone log in [logs/](logs/).
 
-- [ ] Detect and exclude quiz/puzzle content at the quality gate (user requirement, 2026-11-27; calibration article 84 identified as an unwanted quiz), with a clear rejection reason, fixture tests and an update to [specs/ingestion.md](specs/ingestion.md). No dedicated detection exists in the current gate; avoid treating ordinary news questions as quizzes.
+- [x] Exclude quizzes and puzzles before summarization with `quiz_or_puzzle`. Offline fixtures cover a quiz like calibration article 84, a number puzzle and a passing question-headline news article. [Ingestion spec](specs/ingestion.md#text-quality-contract) · [Verification](logs/2026-11-30-quiz-puzzle-gate.md)
 
 **Done when:** Paragraph breaks and publisher `<meta>` fields are captured in one pass, no RSS excerpt or video/photo stub reaches summarization, and every rejection stores a clear reason code.
 

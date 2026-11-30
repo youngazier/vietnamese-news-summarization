@@ -32,7 +32,7 @@ Guiding rules:
 
 Preserve paragraph structure (`<p>`) and strip DOM noise (`<figcaption>`, related-article boxes, share/comment blocks) during HTML extraction instead of flattening everything into one space-joined string. Replace the ≥200-character check with combined signals (word count, sentences, overlap with the RSS title/description, duplicate lines, boilerplate phrases, `/video/` and `/photo/` URLs) and store a reason code for every rejection. Never summarize an RSS excerpt.
 
-Exclude quiz/puzzle content from news summarization at the quality gate (user requirement, 2026-11-27; calibration article 84 is an unwanted quiz). The current gate has no dedicated quiz/puzzle detection; its length, overlap, boilerplate and media checks do not establish that content is news. Detection, a rejection reason and fixture tests remain planned in [todos.md](todos.md#p11-paragraph-preserving-html-extraction-single-pass-meta-capture--quality-gate-upgraded-r2).
+The ingestion quality gate excludes quizzes and puzzles before summarization with the reason `quiz_or_puzzle`. Calibration article 84 motivated this rule. [Ingestion quality contract](specs/ingestion.md#text-quality-contract)
 
 Thresholds are tuned with minimal labeling: Gemini judges a sample ("is this the full article for this title?"), validated against the small human calibration set, and the gate's precision/recall is measured against that. Articles that pass the gate but later fail summarization are tracked per source; a spike means a selector broke.
 

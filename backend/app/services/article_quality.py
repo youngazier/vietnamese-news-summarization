@@ -13,6 +13,14 @@ WORD = re.compile(r"[^\W_]+", re.UNICODE)
 ABBREVIATION = re.compile(r"(?:\b(?:TP|TS|ThS|PGS|GS|UBND|HĐND)|\b[A-ZÀ-Ỹ])\.$")
 SENTENCE_BREAK = re.compile(r"(?:(?<=[.!?…])|(?<=[.!?…][”’\"]))\s+")
 MEDIA_TYPES = {"photo", "photos", "video", "gallery", "infographic"}
+QUIZ_FORMATS = {"quiz", "puzzle", "đố vui", "trắc nghiệm", "câu đố", "ô chữ", "sudoku"}
+# A format heading identifies the activity; a news title can mention the same words in prose.
+HEADING_SEPARATOR = re.compile(r"[:：–—-]")
+READER_CHALLENGE = re.compile(
+    r"\b(?:đố bạn|thử tài|hãy (?:tìm|đoán|giải|điền)|"
+    r"bạn (?:(?:có thể |có )?(?:tìm|đoán|giải|điền)|mất bao nhiêu giây))\b"
+)
+ANSWER_LINE = re.compile(r"^[>»\s]*(?:(?:xem|hiện)\s+)?(?:đáp án|lời giải)\s*(?:[:：]|[.!]?$)")
 BOILERPLATE = re.compile(
     r"^(?:(?:đăng nhập|đăng ký tài khoản|theo dõi chúng tôi|bạn cần đăng nhập)(?:\W|$)"
     r"|(?:xem thêm|xem tiếp|chia sẻ|bình luận)(?:\s*[:：–—-]|\s*$))",
@@ -77,6 +85,25 @@ def is_media_url(url: str) -> bool:
     return bool(MEDIA_TYPES.intersection(segments))
 
 
+def _is_quiz_or_puzzle(
+    title: str, description: str | None, lines: list[str], meta: dict[str, list[str]]
+) -> bool:
+    for key in ("its_type", "its_subsection", "article:section"):
+        for value in meta.get(key, []):
+            labels = normalize("NFC", value).casefold().split(",")
+            if any(label.strip() in QUIZ_FORMATS for label in labels):
+                return True
+    headline = normalize("NFC", title).strip().casefold()
+    if HEADING_SEPARATOR.split(headline, maxsplit=1)[0].rstrip() in QUIZ_FORMATS:
+        return True
+    if not any(ANSWER_LINE.match(line.casefold()) for line in lines):
+        return False
+    return any(
+        READER_CHALLENGE.search(normalize("NFC", field).casefold())
+        for field in (title, description or "", *lines)
+    )
+
+
 def quality_reasons(
     *,
     text: str | None,
@@ -101,6 +128,8 @@ def quality_reasons(
         reasons.append("text_too_long")
 
     lines = [normalize("NFC", line.strip()) for line in text.splitlines() if line.strip()]
+    if _is_quiz_or_puzzle(title, description, lines, meta):
+        reasons.append("quiz_or_puzzle")
     clean_lines = []
     boilerplate_words = 0
     for line in lines:

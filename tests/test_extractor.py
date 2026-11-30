@@ -45,7 +45,7 @@ def source() -> SourceConfig:
     )
 
 
-def run_extraction(source, handler, *, url=URL, excerpt=EXCERPT):
+def run_extraction(source, handler, *, url=URL, excerpt=EXCERPT, title=""):
     requests = []
     waits = []
 
@@ -59,7 +59,7 @@ def run_extraction(source, handler, *, url=URL, excerpt=EXCERPT):
 
     with httpx.Client(transport=httpx.MockTransport(transport), follow_redirects=True) as client:
         result = ArticleExtractor(client, sleep=waits.append).extract(
-            url, excerpt, source, source_id=7, article_id=11, job_id=13
+            url, excerpt, source, title=title, source_id=7, article_id=11, job_id=13
         )
     return result, requests, waits
 
@@ -373,3 +373,39 @@ def test_redirect_to_photo_page_fails_gate(source):
 
     result, _, _ = run_extraction(source, handler, excerpt=None)
     assert result.failure_reason == "media_url"
+
+
+@pytest.mark.parametrize(
+    ("fixture", "title", "excerpt", "reason"),
+    [
+        (
+            "hidden_faces.html",
+            "Bao nhiêu khuôn mặt ẩn trong bức tranh?",
+            "Quan sát bức tranh để nhận ra từng khuôn mặt ẩn trong tán lá.",
+            "quiz_or_puzzle",
+        ),
+        (
+            "number_puzzle.html",
+            "Bạn có thể tìm số còn thiếu trong dãy số?",
+            "Các số trên những tấm thẻ được xếp theo một quy luật.",
+            "quiz_or_puzzle",
+        ),
+        (
+            "question_news.html",
+            "Vì sao trường đổi lịch thi trắc nghiệm?",
+            "Nhà trường vừa công bố lịch thi mới để học sinh kịp chuẩn bị.",
+            None,
+        ),
+    ],
+)
+def test_quiz_and_puzzle_gate(source, fixture, title, excerpt, reason):
+    page = (ROOT / "tests/fixtures/html" / fixture).read_bytes()
+    result, _, _ = run_extraction(
+        source,
+        lambda _: httpx.Response(200, content=page, headers={"Content-Type": "text/html"}),
+        title=title,
+        excerpt=excerpt,
+    )
+    assert result.content_origin == ContentOrigin.EXTRACTED
+    assert result.usable == (reason is None)
+    assert result.failure_reason == reason
