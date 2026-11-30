@@ -24,6 +24,7 @@ Living task list aligned with [vision.md](vision.md). Update it whenever a task 
 - [x] Reorganize the [factory skill](../.codex/skills/factory/SKILL.md) to follow ZaneCodes’ section order and validate its links and commands.
 - [x] Expand the [factory skill](../.codex/skills/factory/SKILL.md) into a detailed runbook, explain the sample commit hashes, and verify its sample job state, role names, and local links.
 - [x] Dispatch the spec writer in the verified job worktree and protect backlog claims with a shared file lock. Verify that concurrent fixture sessions claim distinct items.
+- [x] Streamline the [factory](specs/factory.md) with main-thread planning and release decisions, a Sol builder, diff-selected reviews and one automatic repair. Verify planning, review recovery, legacy jobs and the local merge gate with disposable fixtures.
 
 ## Agent execution guide
 
