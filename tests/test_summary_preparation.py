@@ -50,6 +50,19 @@ def test_preparation_preserves_interior_name_and_final_prose():
     assert prepare_source(source).text == source
 
 
+def test_preparation_preserves_reporting_that_starts_with_xem_them():
+    lead = "Cảnh sát đã mở cuộc điều tra."
+    first = "Xem thêm hai đoạn video, điều tra viên xác định được biển số xe."
+    second = "Họ tìm thấy chiếc xe sáng nay."
+    prepared = prepare_source(
+        f"{lead}\n\n{first} {second}\n\nXem thêm: Tin mới"
+        "\n\nXem thêm tại https://example.com/tin-moi"
+    )
+
+    assert prepared.text == f"{lead}\n\n{first} {second}"
+    assert prepared.numbered_sentences == (f"[1] {lead}", f"[2] {first}", f"[3] {second}")
+
+
 def test_preparation_can_return_empty_source():
     prepared = prepare_source("Xem thêm: Bài khác\n\nTác giả: Nguyễn Văn An")
 

@@ -24,7 +24,7 @@ flowchart TD
 
 ## Prepare
 
-`services/summary_preparation.py` prepares the source once at the start of each graph run. It removes standalone lines starting with “Xem thêm” and strips trailing author credits with labels such as “Tác giả” or “Bài và ảnh.” It also treats a final two- to five-word capitalized line beginning with a common Vietnamese surname as a byline. Retained paragraphs stay in order, with blank lines between paragraphs preserved.
+`services/summary_preparation.py` prepares the source once at the start of each graph run. It removes “Xem thêm” lines when the marker stands alone or introduces related reading with a colon, dash, or HTTP(S) link. It strips trailing author credits with labels such as “Tác giả” or “Bài và ảnh” and treats a final two- to five-word capitalized line beginning with a common Vietnamese surname as a byline. Retained paragraphs stay in order, with blank lines between paragraphs preserved.
 
 The shared splitter scans each paragraph for terminal punctuation followed by whitespace. It preserves `TP.`, `TS.`, `ThS.`, `PGS.`, `GS.`, `UBND.`, `HĐND.` and uppercase initials, including Vietnamese diacritics. A period inside a number such as `1.500` stays with the number, and an additional period can end the sentence. A paragraph ending without punctuation still contributes a sentence.
 

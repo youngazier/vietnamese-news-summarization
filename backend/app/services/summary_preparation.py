@@ -6,7 +6,10 @@ from unicodedata import normalize
 
 from app.services.article_quality import split_sentences
 
-RELATED_READING = re.compile(r"^[>»\s]*xem\s+thêm\b", re.IGNORECASE)
+RELATED_READING = re.compile(
+    r"^[>»\s]*xem\s+thêm(?:\s*$|\s*[:：–—-]|\s+(?:tại\s+)?https?://\S)",
+    re.IGNORECASE,
+)
 AUTHOR_CREDIT = re.compile(
     r"^(?:tác giả|bài(?: và ảnh|,\s*ảnh)?|tin và ảnh|thực hiện|phóng viên|theo)"
     r"\s*[:：–—-]\s*\S",
